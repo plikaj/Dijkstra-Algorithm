@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijkstra's Algorithm Visualizer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%234CAF50'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial'>D</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <h1>Dijkstra's Shortest Path Algorithm Visualizer</h1>
+            <p class="subtitle">
+                <strong>How to use:</strong> Load a sample graph → Select start and end nodes → Click "Find Shortest Path" → Use animation controls to step through the algorithm
+            </p>
+        </header>
+
+
+        <main class="main-content">
+
+            <section class="custom-graph-panel">
+                <h2>Control Panel</h2>
+                
+                <div class="control-section">
+                    <h3>Dijkstra Controls</h3>
+                    <div class="button-group">
+                        <button id="play-btn" class="btn btn-primary" disabled>
+                            <span id="play-icon">▶</span> Play
+                        </button>
+                        <button id="pause-btn" class="btn btn-warning" disabled>
+                            <span>⏸</span> Pause
+                        </button>
+                    </div>
+                    <div class="button-group">
+                        <button id="prev-step-btn" class="btn btn-secondary" disabled>
+                            <span>⏮</span> Previous
+                        </button>
+                        <button id="next-step-btn" class="btn btn-secondary" disabled>
+                            <span>⏭</span> Next
+                        </button>
+                    </div>
+                    <button id="reset-btn" class="btn btn-danger">
+                        <span>↻</span> Reset
+                    </button>
+                </div>
+
+                <div class="control-section info-section">
+                    <h3>Algorithm Status</h3>
+                    <div class="info-item">
+                        <strong>Current Step:</strong>
+                        <span id="current-step">0 / 0</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Current Node:</strong>
+                        <span id="current-node">-</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Action:</strong>
+                        <span id="current-action">-</span>
+                    </div>
+                </div>
+
+                <div class="control-section legend-section">
+                    <h3>Node Colors</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <div class="legend-color node-default"></div>
+                            <span>Unvisited</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-current"></div>
+                            <span>Current</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-visited"></div>
+                            <span>Visited</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-path"></div>
+                            <span>Shortest Path</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-start"></div>
+                            <span>Start Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color node-end"></div>
+                            <span>End Node</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="visualization-panel">
+
+                <div class="graph-container">
+                    <h2>Graph Visualization</h2>
+                    <svg id="graph-svg" width="800" height="600"></svg>
+                
+                </div>
+            </section>
+
+            <section class="control-panel">
+                <h2>Input Your Matrix</h2>
+                
+                <div class="control-section">
+                    <h3>Create Your Own Graph</h3>
+                    
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="num-nodes">Number of Nodes:</label>
+                            <input type="number" id="num-nodes" min="2" max="15" value="4">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="node-names">Node Names:</label>
+                            <input type="text" id="node-names" placeholder="e.g., A, B, C, D">
+                        </div>
+                    </div>
+                    
+                    <button id="generate-matrix-btn" class="btn btn-secondary">Generate Matrix</button>
+                    
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="start-node">Start Node:</label>
+                            <input type="text" id="start-node" placeholder="e.g., A">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="end-node">End Node:</label>
+                            <input type="text" id="end-node" placeholder="e.g., D">
+                        </div>
+                    </div>
+                    
+                    <div id="matrix-container" class="matrix-container">
+                        <p class="no-data">Click "Generate Matrix" to start</p>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button id="load-custom-graph-btn" class="btn btn-success" disabled>Load Custom Graph</button>
+                        <button id="solve-btn" class="btn btn-primary" disabled>Find Shortest Path</button>
+                    </div>
+                </div>
+
+                <div class="results-panel">
+                    <h2>Algorithm Results</h2>
+                    
+                    <div class="result-section">
+                        <h3>Node Distances</h3>
+                        <div id="distances-table-container">
+                            <table id="distances-table">
+                                <thead>
+                                    <tr>
+                                        <th>Node</th>
+                                        <th>Distance</th>
+                                        <th>Previous</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="distances-tbody">
+                                    <tr>
+                                        <td colspan="3" class="no-data">No data available</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>Visited Nodes</h3>
+                        <div id="visited-nodes" class="node-list">
+                            <span class="no-data">None</span>
+                        </div>
+                    </div>
+
+                    <div class="result-section final-path-section">
+                        <h3>Shortest Path</h3>
+                        <div id="final-path" class="path-display">
+                            <span class="no-data">Not yet calculated</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Total Distance:</strong>
+                            <span id="total-distance">-</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="error-message" class="error-message" style="display: none;"></div>
+
+        <div id="success-message" class="success-message" style="display: none;"></div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Dijkstra's Algorithm Visualizer | Advanced Algorithms Course | 2026</p>
+            
+        </footer>
+    </div>
+
+    <script src="visualization.js"></script>
+    <script src="controller.js"></script>
+</body>
+</html>
